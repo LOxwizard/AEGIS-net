@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "scenarios": {
+    "WF-2026-VIAG-009": {
+      "event_id": "WF-2026-VIAG-009",
+      "description": "High-wind Dry Dense Brush wildfire near Visakhapatnam hill corridor (primary Phase 1 demo scenario).",
+      "sources": ["NASA_FIRMS", "NOAA", "SENTINEL_2_SWIR", "FLAME_UAV"],
+      "telemetry": {
+        "coordinates": { "lat": 17.7231, "lon": 83.3012 },
+        "fire_radiative_power_mw": 142.5,
+        "perimeter_radius_m": 450.0,
+        "relative_humidity_pct": 18.0,
+        "wind_vector": { "speed_kmh": 28.4, "direction_deg": 215.0 },
+        "fuel_type": "Dry Dense Brush",
+        "swir_signature": true,
+        "smoke_plume_detected": true,
+        "slope_deg": 12.0,
+        "is_known_industrial_source": false,
+        "optical_brightness_index": 0.88
+      }
+    },
+    "WF-2026-TIMBER-002": {
+      "event_id": "WF-2026-TIMBER-002",
+      "description": "Moderate Timber Litter surface fire under light wind and moderate humidity.",
+      "sources": ["NASA_FIRMS", "NOAA", "SENTINEL_2_SWIR", "FLAME_UAV"],
+      "telemetry": {
+        "coordinates": { "lat": 18.1200, "lon": 82.9500 },
+        "fire_radiative_power_mw": 48.0,
+        "perimeter_radius_m": 220.0,
+        "relative_humidity_pct": 34.0,
+        "wind_vector": { "speed_kmh": 14.0, "direction_deg": 90.0 },
+        "fuel_type": "Timber Litter",
+        "swir_signature": true,
+        "smoke_plume_detected": true,
+        "slope_deg": 5.0,
+        "is_known_industrial_source": false,
+        "optical_brightness_index": 0.61
+      }
+    },
+    "FP-2026-SOLAR-GLARE-001": {
+      "event_id": "FP-2026-SOLAR-GLARE-001",
+      "description": "False positive: high optical solar glare / cloud reflection with 0 MW thermal FRP.",
+      "sources": ["NASA_FIRMS", "SENTINEL_2_SWIR"],
+      "telemetry": {
+        "coordinates": { "lat": 17.6805, "lon": 83.2185 },
+        "fire_radiative_power_mw": 0.0,
+        "perimeter_radius_m": 150.0,
+        "relative_humidity_pct": 52.0,
+        "wind_vector": { "speed_kmh": 11.0, "direction_deg": 180.0 },
+        "fuel_type": "Short Grass",
+        "swir_signature": false,
+        "smoke_plume_detected": false,
+        "slope_deg": 2.0,
+        "is_known_industrial_source": false,
+        "optical_brightness_index": 0.96
+      }
+    },
+    "FP-2026-INDUSTRIAL-001": {
+      "event_id": "FP-2026-INDUSTRIAL-001",
+      "description": "False positive: known static industrial thermal stack with high FRP but no wildfire smoke plume.",
+      "sources": ["NASA_FIRMS", "SENTINEL_2_SWIR", "FLAME_UAV"],
+      "telemetry": {
+        "coordinates": { "lat": 17.6900, "lon": 83.2100 },
+        "fire_radiative_power_mw": 38.0,
+        "perimeter_radius_m": 120.0,
+        "relative_humidity_pct": 45.0,
+        "wind_vector": { "speed_kmh": 10.0, "direction_deg": 140.0 },
+        "fuel_type": "Short Grass",
+        "swir_signature": true,
+        "smoke_plume_detected": false,
+        "slope_deg": 0.0,
+        "is_known_industrial_source": true,
+        "optical_brightness_index": 0.44
+      }
+    }
+  },
+  "observations": {
+    "OBS-VIAG-009-ON-TRACK": {
+      "description": "Observed perimeter Obs1 remains within predicted Sim1 boundary.",
+      "scale_vs_predicted": 0.92
+    },
+    "OBS-VIAG-009-ACCELERATED": {
+      "description": "Observed perimeter Obs1 exceeds predicted Sim1 due to sudden wind gust.",
+      "scale_vs_predicted": 1.35,
+      "updated_wind_vector": { "speed_kmh": 38.0, "direction_deg": 220.0 }
+    }
+  }
+}
