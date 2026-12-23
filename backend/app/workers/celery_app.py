@@ -52,3 +52,63 @@ def run_simulation_task(event_id: str, delta_t_seconds: int = 1800) -> dict[str,
         return result.model_dump(mode="json")
 
     return asyncio.run(_execute())
+
+
+@celery_app.task(name="aegis_net.run_triage_rag_task")
+def run_triage_rag_task(event_id: str, sim_id: str | None = None) -> dict[str, Any]:
+    """Celery task wrapper delegating directly to PlannerService offline FAISS RAG."""
+    from app.agents.planner.faiss_store import LocalFAISSSOPStore
+    from app.agents.planner.service import PlannerService
+    from app.core.database import DatabaseManager
+    from app.models.repositories import IncidentRepository, SimulationRepository, TriageRepository
+    from app.models.schemas import TriageGenerateRequest
+
+    runtime_settings = get_settings()
+    db = DatabaseManager(runtime_settings.resolved_path(runtime_settings.database_path))
+    sop_store = LocalFAISSSOPStore(runtime_settings)
+
+    async def _execute() -> dict[str, Any]:
+        await db.initialize()
+        sop_store.ensure_loaded()
+        service = PlannerService(
+            incident_repo=IncidentRepository(db),
+            simulation_repo=SimulationRepository(db),
+            triage_repo=TriageRepository(db),
+            sop_store=sop_store,
+            settings=runtime_settings,
+        )
+        plan = await service.generate_triage(event_id, TriageGenerateRequest(sim_id=sim_id))
+        return plan.model_dump(mode="json")
+
+    return asyncio.run(_execute())
+
+
+@celery_app.task(name="aegis_net.flush_broadcast_retry_buffer_task")
+def flush_broadcast_retry_buffer_task() -> dict[str, Any]:
+    """Celery task wrapper flushing queued/retrying Broadcaster alert deliveries."""
+    from app.agents.broadcaster.service import BroadcasterService
+    from app.core.database import DatabaseManager
+    from app.models.repositories import (
+        ApprovalAuditRepository,
+        BroadcastRepository,
+        IncidentRepository,
+        SimulationRepository,
+        TriageRepository,
+    )
+
+    runtime_settings = get_settings()
+    db = DatabaseManager(runtime_settings.resolved_path(runtime_settings.database_path))
+
+    async def _execute() -> dict[str, Any]:
+        await db.initialize()
+        service = BroadcasterService(
+            incident_repo=IncidentRepository(db),
+            simulation_repo=SimulationRepository(db),
+            triage_repo=TriageRepository(db),
+            audit_repo=ApprovalAuditRepository(db),
+            broadcast_repo=BroadcastRepository(db),
+        )
+        res = await service.flush_retry_buffer()
+        return res.model_dump(mode="json")
+
+    return asyncio.run(_execute())

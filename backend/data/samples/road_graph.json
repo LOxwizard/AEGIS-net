@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "region": "Visakhapatnam Tactical Wildfire Corridor (Capstone Sample Road Graph)",
+  "default_origin": "STATION_WEST",
+  "default_destination": "SAFE_ZONE_EAST",
+  "nodes": [
+    { "id": "STATION_WEST", "label": "West Fire Station & Staging", "lat": 17.7231, "lon": 83.2650 },
+    { "id": "WEST_FORK", "label": "West Corridor Fork", "lat": 17.7231, "lon": 83.2800 },
+    { "id": "CENTRAL_CROSSING", "label": "Central Valley Crossing (Direct)", "lat": 17.7231, "lon": 83.3012 },
+    { "id": "RIDGE_JUNCTION", "label": "East Ridge Junction", "lat": 17.7231, "lon": 83.3200 },
+    { "id": "SAFE_ZONE_EAST", "label": "East Evacuation & Command Hub", "lat": 17.7231, "lon": 83.3400 },
+    { "id": "NORTH_PASS_WEST", "label": "North Bypass West Entry", "lat": 17.7520, "lon": 83.2820 },
+    { "id": "NORTH_PASS_MID", "label": "North Bypass High Road", "lat": 17.7560, "lon": 83.3040 },
+    { "id": "NORTH_PASS_EAST", "label": "North Bypass East Exit", "lat": 17.7500, "lon": 83.3260 },
+    { "id": "SOUTH_COAST_WEST", "label": "South Bypass West Entry", "lat": 17.6940, "lon": 83.2840 },
+    { "id": "SOUTH_COAST_MID", "label": "South Coastal Arterial", "lat": 17.6900, "lon": 83.3050 },
+    { "id": "SOUTH_COAST_EAST", "label": "South Bypass East Exit", "lat": 17.6960, "lon": 83.3260 }
+  ],
+  "edges": [
+    ["STATION_WEST", "WEST_FORK"],
+    ["WEST_FORK", "CENTRAL_CROSSING"],
+    ["CENTRAL_CROSSING", "RIDGE_JUNCTION"],
+    ["RIDGE_JUNCTION", "SAFE_ZONE_EAST"],
+    ["WEST_FORK", "NORTH_PASS_WEST"],
+    ["NORTH_PASS_WEST", "NORTH_PASS_MID"],
+    ["NORTH_PASS_MID", "NORTH_PASS_EAST"],
+    ["NORTH_PASS_EAST", "SAFE_ZONE_EAST"],
+    ["WEST_FORK", "SOUTH_COAST_WEST"],
+    ["SOUTH_COAST_WEST", "SOUTH_COAST_MID"],
+    ["SOUTH_COAST_MID", "SOUTH_COAST_EAST"],
+    ["SOUTH_COAST_EAST", "SAFE_ZONE_EAST"],
+    ["NORTH_PASS_MID", "CENTRAL_CROSSING"],
+    ["SOUTH_COAST_MID", "CENTRAL_CROSSING"]
+  ]
+}

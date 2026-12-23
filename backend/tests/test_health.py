@@ -16,7 +16,7 @@ async def test_health_reports_sqlite_and_runtime_modes(client: httpx.AsyncClient
     assert deps["celery_mode"] == "eager_local"
     assert deps["vision_unet_mode"] == "deterministic_fallback"
     assert deps["vision_yolo_mode"] == "deterministic_fallback"
-    assert deps["faiss_index_ready"] is False
+    assert deps["faiss_index_ready"] is True
 
 
 async def test_not_found_uses_canonical_error_envelope(client: httpx.AsyncClient) -> None:

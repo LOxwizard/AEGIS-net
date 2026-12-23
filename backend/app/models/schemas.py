@@ -39,6 +39,56 @@ class ComparisonStatus(str, Enum):
     CRITICAL_UNDERESTIMATED = "CRITICAL_UNDERESTIMATED"
 
 
+class HumanApprovalStatus(str, Enum):
+    """Incident Commander governance state machine (KB-APP-002 Rule 4)."""
+
+    PENDING_VERIFICATION = "PENDING_VERIFICATION"
+    APPROVED = "APPROVED"
+    APPROVED_WITH_MODIFICATIONS = "APPROVED_WITH_MODIFICATIONS"
+    REVISION_REQUIRED = "REVISION_REQUIRED"
+
+
+class ApprovalAction(str, Enum):
+    """Incident Commander review action."""
+
+    APPROVE = "APPROVE"
+    MODIFY = "MODIFY"
+    REJECT = "REJECT"
+
+
+class BroadcastChannel(str, Enum):
+    """Protocol-formatted multi-channel alert targets."""
+
+    CIVIL_SIREN = "civil_siren"
+    WEA_MOBILE = "wea_mobile"
+    EAS_CAP = "eas_cap"
+    TACTICAL_JSON = "tactical_json"
+
+
+class DeliveryStatus(str, Enum):
+    """Persistent Broadcaster delivery and retry-buffer states."""
+
+    QUEUED = "queued"
+    RETRYING = "retrying"
+    DELIVERED = "delivered"
+    FAILED = "failed"
+
+
+class RouteAlgorithm(str, Enum):
+    """Supported Responder Agent shortest-path algorithms."""
+
+    ASTAR = "astar"
+    DIJKSTRA = "dijkstra"
+
+
+class SyncActionType(str, Enum):
+    """Offline Edge Sync queued action types."""
+
+    APPROVE = "APPROVE"
+    MODIFY = "MODIFY"
+    REJECT = "REJECT"
+
+
 class Coordinates(BaseModel):
     """WGS84 geographic coordinate pair."""
 
@@ -78,6 +128,21 @@ class GeoJSONPolygonFeature(BaseModel):
 
     type: Literal["Feature"] = "Feature"
     geometry: GeoJSONPolygonGeometry
+    properties: dict[str, Any] = Field(default_factory=dict)
+
+
+class GeoJSONLineStringGeometry(BaseModel):
+    """GeoJSON LineString geometry (RFC 7946 lon/lat coordinates)."""
+
+    type: Literal["LineString"] = "LineString"
+    coordinates: list[list[float]]
+
+
+class GeoJSONLineStringFeature(BaseModel):
+    """GeoJSON Feature wrapping a responder navigation route LineString."""
+
+    type: Literal["Feature"] = "Feature"
+    geometry: GeoJSONLineStringGeometry
     properties: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -270,13 +335,250 @@ class SimulationCompareResponse(BaseModel):
     elapsed_ms: float
 
 
+class RetrievedSOPChunk(BaseModel):
+    """Traceable SOP chunk retrieved from the local offline FAISS index."""
+
+    doc_id: str
+    chunk_id: str
+    title: str
+    score: float
+    excerpt: str
+    provenance_notice: str
+
+
+class TriageDecision(BaseModel):
+    """Explainable Planner Agent triage decision aligned with KB-CROSS-001."""
+
+    threat_level: str
+    calculated_ros_m_per_s: float = Field(..., ge=0.0)
+    retrieved_sops: list[RetrievedSOPChunk]
+    explainable_rationale: str
+    recommended_actions: list[str]
+    human_approval_status: HumanApprovalStatus = HumanApprovalStatus.PENDING_VERIFICATION
+
+
+class TriageGenerateRequest(BaseModel):
+    """Optional overrides when triggering Planner Agent FAISS SOP triage."""
+
+    sim_id: str | None = None
+    top_k: int = Field(default=3, ge=1, le=6)
+    commander_feedback: str | None = None
+
+
+class TriagePlanRecord(BaseModel):
+    """Persisted Planner Agent triage plan."""
+
+    plan_id: str
+    event_id: str
+    sim_id: str
+    revision_number: int = 1
+    triage_decision: TriageDecision
+    created_at: str
+    updated_at: str
+    elapsed_ms: float | None = None
+
+
+class ApprovalRequest(BaseModel):
+    """Incident Commander approval, modification, or rejection request."""
+
+    actor_id: str = Field(..., min_length=1, max_length=120)
+    action: ApprovalAction
+    comments: str = Field(default="", max_length=1000)
+    modified_actions: list[str] | None = None
+    modified_rationale: str | None = None
+    client_action_id: str | None = Field(
+        default=None,
+        description="Idempotency key from offline IndexedDB outbox.",
+    )
+
+
+class ApprovalAuditRecord(BaseModel):
+    """Immutable Incident Commander governance audit log entry."""
+
+    audit_id: str
+    plan_id: str
+    actor_id: str
+    action: ApprovalAction
+    comments: str
+    modifications: dict[str, Any] | None = None
+    client_action_id: str | None = None
+    created_at: str
+
+
+class ApprovalResponse(BaseModel):
+    """Outcome of an Incident Commander approval, modification, or override."""
+
+    plan: TriagePlanRecord
+    audit: ApprovalAuditRecord
+    idempotent_replay: bool = False
+    revised_plan: TriagePlanRecord | None = None
+
+
+class CivilSirenPayload(BaseModel):
+    """Simulated Civil Siren activation payload."""
+
+    tone: str
+    state: bool
+    zone_id: str
+    simulation_notice: str
+
+
+class WEAMobilePayload(BaseModel):
+    """Simulated Wireless Emergency Alert payload."""
+
+    text: str
+    radius_km: float
+    direction_hint: str
+    simulation_notice: str
+
+
+class EASCAPPayload(BaseModel):
+    """Simulated Common Alerting Protocol (EAS/CAP) bulletin."""
+
+    identifier: str
+    urgency: str
+    severity: str
+    headline: str
+    description: str
+    simulation_notice: str
+
+
+class TacticalJSONPayload(BaseModel):
+    """Structured GeoJSON tactical directive for field responders."""
+
+    geojson: GeoJSONPolygonFeature
+    recommended_actions: list[str]
+
+
+class BroadcastChannelPayloads(BaseModel):
+    """Four protocol-formatted multi-channel alert structures."""
+
+    civil_siren: CivilSirenPayload
+    wea_mobile: WEAMobilePayload
+    eas_cap: EASCAPPayload
+    tactical_json: TacticalJSONPayload
+
+
+class BroadcastDeliveryRecord(BaseModel):
+    """Persisted outbound alert delivery state in SQLite."""
+
+    delivery_id: str
+    plan_id: str
+    channel: BroadcastChannel
+    payload: dict[str, Any]
+    status: DeliveryStatus
+    attempts: int
+    last_error: str | None = None
+    updated_at: str
+
+
+class BroadcastDispatchRequest(BaseModel):
+    """Request options for multi-channel alert dispatch."""
+
+    simulate_transient_failure_channels: list[BroadcastChannel] = Field(
+        default_factory=list,
+        description="Optional channels forced to fail on attempt 1 to verify retry buffer recovery.",
+    )
+
+
+class BroadcastDispatchResponse(BaseModel):
+    """Multi-channel Broadcaster dispatch output."""
+
+    plan_id: str
+    event_id: str
+    approval_status: HumanApprovalStatus
+    channels: BroadcastChannelPayloads
+    deliveries: list[BroadcastDeliveryRecord]
+    elapsed_ms: float
+
+
+class RetryFlushResponse(BaseModel):
+    """Outcome of flushing queued/retrying Broadcaster deliveries."""
+
+    flushed_count: int
+    delivered_count: int
+    remaining_pending: int
+    deliveries: list[BroadcastDeliveryRecord]
+
+
+class RouteComputeRequest(BaseModel):
+    """Request payload for POST /api/v1/routes/compute."""
+
+    event_id: str
+    origin_node: str | None = None
+    destination_node: str | None = None
+    origin: Coordinates | None = None
+    destination: Coordinates | None = None
+    algorithm: RouteAlgorithm = RouteAlgorithm.ASTAR
+    safety_buffer_m: float = Field(default=500.0, ge=0.0, le=5000.0)
+
+
+class RouteRecord(BaseModel):
+    """Persisted Responder Agent route with dynamic fire-perimeter avoidance metrics."""
+
+    route_id: str
+    event_id: str
+    algorithm: RouteAlgorithm
+    origin_node: str
+    destination_node: str
+    origin: Coordinates
+    destination: Coordinates
+    path_nodes: list[str]
+    path_geojson: GeoJSONLineStringFeature
+    total_distance_m: float
+    total_cost: float
+    avoided_zones_count: int
+    computation_ms: float
+    created_at: str
+
+
+class SyncActionItem(BaseModel):
+    """Single queued offline action from the frontend IndexedDB outbox."""
+
+    client_action_id: str = Field(..., min_length=1, max_length=128)
+    action_type: SyncActionType
+    plan_id: str
+    actor_id: str = Field(..., min_length=1, max_length=120)
+    comments: str = ""
+    modified_actions: list[str] | None = None
+    modified_rationale: str | None = None
+    created_at: str | None = None
+
+
+class SyncBatchRequest(BaseModel):
+    """FIFO batch of offline IndexedDB outbox actions."""
+
+    actions: list[SyncActionItem] = Field(..., min_length=1, max_length=100)
+
+
+class SyncActionResult(BaseModel):
+    """Per-item sync reconciliation outcome."""
+
+    client_action_id: str
+    status: Literal["synced", "duplicate_ignored", "conflict", "error"]
+    http_status: int
+    message: str
+    plan_id: str | None = None
+    approval_status: HumanApprovalStatus | None = None
+
+
+class SyncBatchResponse(BaseModel):
+    """Reconciliation report for POST /api/v1/sync/batch."""
+
+    processed_count: int
+    synced_count: int
+    duplicate_count: int
+    conflict_count: int
+    results: list[SyncActionResult]
+
+
 class IncidentDetailResponse(BaseModel):
     """Full incident snapshot for Situation Room & IndexedDB cache."""
 
     incident: IncidentRecord
     simulations: list[SimulationRecord]
     latest_simulation: SimulationRecord | None = None
-    triage_plans: list[dict[str, Any]] = Field(default_factory=list)
+    triage_plans: list[TriagePlanRecord] = Field(default_factory=list)
 
 
 class HealthDependencyStatus(BaseModel):

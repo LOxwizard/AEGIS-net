@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "provenance_notice": "ILLUSTRATIVE CAPSTONE SAMPLE SOP — Reference training/prototype fixture derived from FEMA NIMS & NWCG wildfire concepts. Must be verified against authoritative agency directives before any operational life-safety use.",
+  "chunks": [
+    {
+      "doc_id": "FEMA_NIMS_SOP_Section_4.2",
+      "chunk_id": "1042",
+      "title": "RULE 4.2.1 — Mandatory Downwind Evacuation Trigger (High-Wind Brush/Chaparral)",
+      "keywords": ["chaparral", "dry dense brush", "wind", "humidity", "evacuation", "critical", "siren", "wea"],
+      "excerpt": "RULE 4.2.1 - Mandatory Evacuation Trigger: In Dry Dense Brush or Chaparral fuels, when wind speed exceeds 25 km/h and relative humidity drops below 20%, expect rapid head-fire rate of spread acceleration. Recommend CRITICAL_EVACUATION pending Incident Commander verification: activate Civil Siren (Evacuate Zone), issue Wireless Emergency Alert (WEA) within 3.0 km downwind, and prepare EAS/CAP immediate bulletin.",
+      "recommended_actions": [
+        "Trigger Civil Siren (Evacuate Zone — High Pitch)",
+        "Issue WEA alert within 3.0 km downwind evacuation sector",
+        "Prepare EAS/CAP Immediate Wildfire Evacuation Bulletin",
+        "Dispatch Responder Agent dynamic routing for flanking & evacuation escort"
+      ]
+    },
+    {
+      "doc_id": "NWCG_PMS_461_Section_2.3",
+      "chunk_id": "2018",
+      "title": "RULE 2.3.4 — Perimeter Underestimation Escalation (Delta-T Overshoot)",
+      "keywords": ["underestimated", "critical_underestimated", "overshoot", "acceleration", "re-simulate", "delta-t", "evacuation"],
+      "excerpt": "RULE 2.3.4 - Perimeter Acceleration Escalation: Whenever observed flame boundary Obs1 exceeds predicted boundary Sim1 (CRITICAL_UNDERESTIMATED), halt reliance on prior spread projections, establish Obs1 as the updated baseline, expand downwind safety buffers by 50%, and require immediate Incident Commander re-verification of revised evacuation zones.",
+      "recommended_actions": [
+        "Expand downwind evacuation and responder safety buffers immediately",
+        "Escalate revised triage plan for urgent Incident Commander re-verification",
+        "Recompute all field responder escape and access routes around Obs1 perimeter"
+      ]
+    },
+    {
+      "doc_id": "NWCG_IRPG_Section_3.1",
+      "chunk_id": "3005",
+      "title": "RULE 3.1.2 — Moderate Timber Litter Containment & Staging",
+      "keywords": ["timber litter", "moderate", "containment", "handline", "staging", "advisory"],
+      "excerpt": "RULE 3.1.2 - Timber Litter Containment Staging: Under moderate wind (<= 25 km/h) and moderate humidity (20%-45%) in Timber Litter fuels, establish indirect containment lines anchored to existing road corridors, stage wildland engines on flank sectors, and issue a precautionary public preparedness advisory pending Incident Commander review.",
+      "recommended_actions": [
+        "Stage wildland engine crews along anchored road containment corridors",
+        "Issue precautionary WEA preparedness advisory for adjacent sectors",
+        "Maintain continuous 30-minute delta-T perimeter monitoring"
+      ]
+    },
+    {
+      "doc_id": "NWCG_IRPG_Section_3.4",
+      "chunk_id": "3019",
+      "title": "RULE 3.4.1 — Fine-Fuel Short Grass Rapid Flanking Protocol",
+      "keywords": ["short grass", "grass", "flanking", "rapid", "wind", "engines"],
+      "excerpt": "RULE 3.4.1 - Short Grass Rapid Spread Protocol: Fine Short Grass fuels ignite rapidly and exhibit fast head-fire transitions under gusting winds. Prioritize mobile flanking containment, protect downwind road corridors from smoke/flame closure, and issue targeted downwind warning advisories once approved by the Incident Commander.",
+      "recommended_actions": [
+        "Deploy mobile flanking engines to pinch head-fire spread",
+        "Monitor downwind arterial roads for smoke/flame obstruction",
+        "Prepare targeted WEA advisory for downwind rural structures"
+      ]
+    },
+    {
+      "doc_id": "FEMA_NIMS_ICS_Section_5.1",
+      "chunk_id": "4001",
+      "title": "RULE 5.1.0 — Human-in-the-Loop Incident Commander Governance Mandate",
+      "keywords": ["approval", "governance", "incident commander", "pending_verification", "override", "audit"],
+      "excerpt": "RULE 5.1.0 - Incident Commander Authorization Gate: Automated triage recommendations must enter PENDING_VERIFICATION state and expose retrieved SOP provenance. No public Civil Siren, WEA, or EAS/CAP alert may be dispatched until an authenticated Incident Commander explicitly records APPROVE or MODIFY authorization in the audit trail.",
+      "recommended_actions": [
+        "Present explainable SOP rationale and ROS projections to Incident Commander",
+        "Hold public channel broadcasts until APPROVED or APPROVED_WITH_MODIFICATIONS is logged"
+      ]
+    },
+    {
+      "doc_id": "NWCG_LCES_Section_1.2",
+      "chunk_id": "5012",
+      "title": "RULE 1.2.1 — Responder LCES Safety Buffer & Hazard Avoidance",
+      "keywords": ["responder", "routing", "lces", "safety buffer", "escape route", "road", "perimeter"],
+      "excerpt": "RULE 1.2.1 - LCES Field Navigation Standard: All responder apparatus routes must avoid road segments intersecting active or predicted fire perimeters and apply elevated traversal penalties within a 500 m safety buffer around active flame zones to preserve Lookouts, Communications, Escape Routes, and Safety Zones.",
+      "recommended_actions": [
+        "Compute dynamic A*/Dijkstra routes avoiding active fire perimeters and 500 m buffer",
+        "Share Tactical GeoJSON perimeter and safe-route corridor with field responders"
+      ]
+    }
+  ]
+}
