@@ -1,0 +1,12 @@
+# OS & local artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Never commit local secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
